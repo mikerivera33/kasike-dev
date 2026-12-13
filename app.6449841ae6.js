@@ -299,7 +299,7 @@ const TITLES = {'': 'Mike Rivera · @kasike', articles: 'Field notes · Mike Riv
 let reading = false;
 function route(e){
   const old = location.hash.slice(1);
-  if (location.pathname === '/' && (old === 'articles' || old === 'ledger' || ARTS.includes(old))){ history.replaceState(null, '', ARTS.includes(old) ? '/articles/' + old : '/' + old); }   /* links shared before the move still work */
+  if (location.pathname === '/' && (old === 'articles' || old === 'ledger' || ARTS.includes(old))){ location.replace(ARTS.includes(old) ? '/articles/' + old : '/' + old); return; }   /* links shared before the move still work */
   const p = location.pathname.replace(/\/+$/, ''), slug = p.startsWith('/articles/') ? p.slice(10) : '', art = ARTS.includes(slug), led = p === '/ledger', on = art || led || p === '/articles', h = location.hash.slice(1); if (!led) ledWatch(false);
   document.title = TITLES[art ? slug : led ? 'ledger' : on ? 'articles' : ''];
   if (on){
@@ -320,6 +320,8 @@ document.addEventListener('click', e => {
   if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === '_blank' || a.origin !== location.origin || a.hasAttribute('data-src') || a.id === 'skip') return;
   const p = a.pathname.replace(/\/+$/, '');
   if (p !== '' && p !== '/articles' && p !== '/ledger' && !(p.startsWith('/articles/') && ARTS.includes(p.slice(10)))) return;
+  const here = p === '' ? $('#home h1') : p === '/articles' ? $('#rdIndex').firstElementChild : p === '/ledger' ? ledEl && ledEl.firstElementChild : $('#art-' + p.slice(10)).firstElementChild;
+  if (!here) return;   /* that page's content is not in this file: load the real page */
   e.preventDefault();
   if (a.pathname + a.hash !== location.pathname + location.hash) history.pushState(null, '', a.pathname + a.hash);
   route('click');
