@@ -299,7 +299,7 @@ const TITLES = {'': 'Mike Rivera · @kasike', articles: 'Field notes · Mike Riv
 let reading = false;
 function route(e){
   const old = location.hash.slice(1);
-  if (location.pathname === '/' && (old === 'articles' || old === 'ledger' || ARTS.includes(old))){ history.replaceState(null, '', ARTS.includes(old) ? '/articles/' + old : '/' + old); }   /* links shared before the move still work */
+  if (location.pathname === '/' && (old === 'articles' || old === 'ledger' || ARTS.includes(old))){ location.replace(ARTS.includes(old) ? '/articles/' + old : '/' + old); return; }   /* links shared before the move still work */
   const p = location.pathname.replace(/\/+$/, ''), slug = p.startsWith('/articles/') ? p.slice(10) : '', art = ARTS.includes(slug), led = p === '/ledger', on = art || led || p === '/articles', h = location.hash.slice(1); if (!led) ledWatch(false);
   document.title = TITLES[art ? slug : led ? 'ledger' : on ? 'articles' : ''];
   if (on){
@@ -320,6 +320,8 @@ document.addEventListener('click', e => {
   if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === '_blank' || a.origin !== location.origin || a.hasAttribute('data-src') || a.id === 'skip') return;
   const p = a.pathname.replace(/\/+$/, '');
   if (p !== '' && p !== '/articles' && p !== '/ledger' && !(p.startsWith('/articles/') && ARTS.includes(p.slice(10)))) return;
+  const here = p === '' ? $('#home h1') : p === '/articles' ? $('#rdIndex').firstElementChild : p === '/ledger' ? ledEl && ledEl.firstElementChild : $('#art-' + p.slice(10)).firstElementChild;
+  if (!here) return;   /* that page's content is not in this file: load the real page */
   e.preventDefault();
   if (a.pathname + a.hash !== location.pathname + location.hash) history.pushState(null, '', a.pathname + a.hash);
   route('click');
@@ -608,14 +610,14 @@ const isle = new THREE.Group(); isle.rotation.y = 1.0; scene.add(isle);
 { const pts = [[-76,-360],[-80,-120],[-70,-20],[-60,40],[-54,88],[-46,120],[-30,146],[0,156],[30,146],[48,120],[58,82],[66,30],[76,-40],[86,-140],[84,-360]].map(p => new THREE.Vector2(p[0], p[1]));
   const sh = new THREE.Shape(); sh.moveTo(pts[0].x, pts[0].y); sh.splineThru(pts.slice(1));
   const g = new THREE.ExtrudeGeometry(sh, {depth: 14, bevelEnabled: true, bevelThickness: 1.2, bevelSize: 1.8, bevelSegments: 2, curveSegments: 48}); g.rotateX(-Math.PI/2); g.translate(0, -15.2, 0);
-  const land = new THREE.Mesh(g, [M(0x93a091, {roughness: 1, map: noiseTex('#3d6443', ['#2c4d33', '#5b8a5c', '#35593b', '#4a7a4e'], 1100, .03)}), M(0x7d735f, {roughness: 1})]); land.receiveShadow = true; isle.add(land); skin(land.material[0], 'grass.jpg', .1, 0x7fae72); skin(land.material[1], 'rock.jpg', .05, 0x9c958b);
+  const land = new THREE.Mesh(g, [M(0x93a091, {roughness: 1, map: noiseTex('#3d6443', ['#2c4d33', '#5b8a5c', '#35593b', '#4a7a4e'], 1100, .03)}), M(0x7d735f, {roughness: 1})]); land.receiveShadow = true; isle.add(land); skin(land.material[0], 'grass.jpg', .1, 0x7fae72); skin(land.material[1], 'rock.webp', .05, 0x9c958b);
   const path = box(3.4, .08, 88, M(0xb3a88f, {roughness: 1}), 0, .04, -54, isle); path.receiveShadow = true; }
-{ const plaza = box(42, .12, 36, M(0x8f98a6, {roughness: .9, map: noiseTex('#566170', ['#465160', '#74808f', '#3b4552'], 1500, .16)}), 0, .06, 0, scene); plaza.receiveShadow = true; uvWorld(plaza, 42, .12, 36); skin(plaza.material, 'cobble.jpg', .16, 0x9aa7ba, 'cobble-n.jpg'); }
+{ const plaza = box(42, .12, 36, M(0x8f98a6, {roughness: .9, map: noiseTex('#566170', ['#465160', '#74808f', '#3b4552'], 1500, .16)}), 0, .06, 0, scene); plaza.receiveShadow = true; uvWorld(plaza, 42, .12, 36); skin(plaza.material, 'cobble.webp', .16, 0x9aa7ba, 'cobble-n.jpg'); }
 
 /* El Morro: stepped stone walls, garitas, the lighthouse and its three flags */
 const morro = new THREE.Group(); morro.position.set(0, 0, -98); isle.add(morro);
 const stone = M(0xd9c7a4, {roughness: 1, map: noiseTex('#c4ad86', ['#a38d69', '#d9c7a2', '#8d785a', '#b59e79'], 1700, .1)}), stoneD = M(0x97856a, {roughness: 1});
-skin(stone, 'stone.jpg', .16, 0xeadcc0, 'stone-n.jpg');
+skin(stone, 'stone.webp', .16, 0xeadcc0, 'stone-n.jpg');
 const mb = (w, h, d, x, y, z, m) => { const o = uvWorld(box(w, h, d, m || stone, x, y, z, morro), w, h, d); o.castShadow = o.receiveShadow = true; return o; };
 batter(mb(84, 5, 46, 0, 2.5, -25), 1.5); batter(mb(78, 8.5, 4, 0, 4.25, 0), .5);
 [-39, 39].forEach(x => { batter(mb(11, 8.5, 11, x, 4.25, 1), .7).rotation.y = Math.PI/4; });
@@ -664,7 +666,7 @@ const sea = new THREE.Mesh(new THREE.PlaneGeometry(5600, 5600), new THREE.Shader
     vec3 c = mix(vec3(.006, .024, .05), sky, fr) + vec3(.95, .97, 1.)*pow(m, 420.)*2.4;
     gl_FragColor = vec4(mix(c, vec3(.17, .25, .35), smoothstep(600., 2200., d)), 1.); }`}));
 sea.rotation.x = -Math.PI/2; sea.position.y = -13.5; scene.add(sea);
-photo('water-n.jpg', 1, false, t => { sea.material.uniforms.nm.value = t; });
+photo('water-n.webp', 1, false, t => { sea.material.uniforms.nm.value = t; });
 
 /* sky: a real night-sky panorama. A 4K window covers everything the camera can see; a lighter full sphere fills the rest and lights the scene */
 const skyG = new THREE.Group(); scene.add(skyG);
@@ -672,8 +674,8 @@ const skyG = new THREE.Group(); scene.add(skyG);
   const far = new THREE.Mesh(new THREE.SphereGeometry(2150, 48, 24), sm()), near = new THREE.Mesh(new THREE.SphereGeometry(2050, 64, 20, (1 - UR)*2*Math.PI, (UR - UL)*2*Math.PI, 50/180*Math.PI, 44/180*Math.PI), sm());
   near.visible = false; far.renderOrder = -2; near.renderOrder = -1; skyG.add(far, near);
   const use = (mesh, t) => { t.encoding = THREE.sRGBEncoding; t.wrapS = THREE.RepeatWrapping; t.repeat.x = -1; mesh.material.map = t; mesh.material.color.set(0xffffff); mesh.material.needsUpdate = true; mesh.visible = true; };
-  TL.load('/assets/sky-env.jpg', t => { use(far, t); const e = t.clone(); e.repeat.x = 1; e.needsUpdate = true; if (!soft){ const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromEquirectangular(e).texture; pm.dispose(); } e.dispose(); settle = 4; });
-  TL.load('/assets/sky-4k.jpg', t => { t.anisotropy = ANI; use(near, t); }); }
+  TL.load('/assets/sky-env.webp', t => { use(far, t); const e = t.clone(); e.repeat.x = 1; e.needsUpdate = true; if (!soft){ const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromEquirectangular(e).texture; pm.dispose(); } e.dispose(); settle = 4; });
+  TL.load('/assets/sky-4k.webp', t => { t.anisotropy = ANI; use(near, t); }); }
 
 /* colors above are written in sRGB: convert once for the linear pipeline */
 { const seen = new Set(); scene.traverse(o => { if (o.isLight) o.color.convertSRGBToLinear();
@@ -760,5 +762,6 @@ function needScene(){
   const s = document.createElement('script'); s.src = '/vendor/three.r128.min.js'; s.integrity = 'sha512-dLxUelApnYxpLt6K2iomGngnHO83iUvZytA3YjDUCjT0HDOHKXnVYdf3hU4JjM8uEhxf9nD1/ey98U3t2vZ0qQ==';
   s.onload = startScene; s.onerror = () => root.classList.add('no-gl'); document.head.appendChild(s);
 }
-if (!reading) requestAnimationFrame(() => setTimeout(needScene, 0));
+/* the 3D scene (three.js + ~1.6 MB of textures) waits until the page has loaded and the browser is idle, so it never competes with the first paint */
+if (!reading){ const later = () => (window.requestIdleCallback ? requestIdleCallback(needScene, {timeout: 2000}) : setTimeout(needScene, 200)); if (document.readyState === 'complete') later(); else addEventListener('load', later, {once: true}); }
 })();

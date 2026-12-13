@@ -1,0 +1,20 @@
+# Mike Rivera (@kasike)
+
+> Personal site of Mike Rivera, founder of Aurevon Labs. Ironworker and former operations supervisor on the U.S. Navy's Virginia and Columbia class submarine programs, now building AI systems and products. Long-form field notes from the steel, the shipyard and the build bench, plus a live build ledger of the projects he ships.
+
+## Field notes
+
+- [The Long Ride Home](https://kasike.dev/articles/the-long-ride-home): I lost a full scholarship in the middle of a baseball game. Everything I have built since started on the bus ride back.
+- [The 3% Standard](https://kasike.dev/articles/the-three-percent-standard): Every weld I made for a Navy submarine was inspected by someone whose job was to find the flaw. In most businesses, nobody inspects the AI. That gap is where the money goes.
+- [Long Sleeves](https://kasike.dev/articles/long-sleeves): For most of my life I covered my skin so nobody would see it. This is the part of my story I left out of the first one.
+
+## Work
+
+- [Home](https://kasike.dev/): who Mike is, the work, services and contact.
+- [Build ledger](https://kasike.dev/ledger): five repos Mike ships from, each with a live demo, a measured latency, the tradeoff and proof it broke once and got fixed. Updates itself from GitHub.
+- [Aurevon Labs](https://labs.aurevonvc.com): the studio.
+
+## Elsewhere
+
+- [X: @kasike](https://x.com/kasike)
+- [Aurevon Ventures](https://www.aurevonvc.com)
